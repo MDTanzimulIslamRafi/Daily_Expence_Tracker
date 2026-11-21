@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Tax estimate{% endblock %}
+{% block content %}
+<h1>Tax return estimate <span class="pill neutral">Optional</span></h1>
+<p class="muted">The fiscal year runs from July to June. Enter 2025 for 2025-07-01 to 2026-06-30.</p>
+<form method="post" class="card inline-form">
+  <label>Fiscal year start<input type="number" name="fy" value="{{ fy }}" min="1990" max="2100" required></label>
+  <label>Exempt / deduction amount (optional)<input name="exempt" inputmode="decimal"></label>
+  <button class="btn" type="submit">Calculate</button>
+</form>
+{% if result %}
+<section class="card">
+  <p class="muted">Period: {{ result.d1 }} to {{ result.d2 }}</p>
+  <div class="grid three">
+    <div class="card stat"><span class="label">Total income</span><span class="value">{{ result.income|money }}</span></div>
+    <div class="card stat"><span class="label">Taxable income</span><span class="value">{{ result.taxable|money }}</span></div>
+    <div class="card stat"><span class="label">Estimated tax</span><span class="value neg">{{ result.payable|money }}</span></div>
+  </div>
+  <table><thead><tr><th class="num">Slab amount</th><th class="num">Rate</th><th class="num">Tax</th></tr></thead><tbody>
+    {% for row in result.breakdown %}<tr><td class="num">{{ row[0]|money }}</td><td class="num">{{ row[1] }}%</td><td class="num">{{ row[2]|money }}</td></tr>{% endfor %}
+  </tbody></table>
+  <p class="note">This is an estimate only. The slab rates are sample values, so verify them with NBR rules before filing.</p>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Charts{% endblock %}
+{% block content %}
+<h1>Charts</h1>
+<form method="get" class="card inline-form">
+  <label>Pie chart month<input type="month" name="month" value="{{ month }}" required></label>
+  <label>Bar chart year<input type="number" name="year" value="{{ year }}" min="1990" max="2100" required></label>
+  <button class="btn" type="submit">Update</button>
+</form>
+<div class="grid two">
+  <section class="card"><h2>Expense by category ({{ month }})</h2>
+    {% if pie_labels %}<div class="chart-box"><canvas id="pie"></canvas></div>{% else %}<p class="muted">No expense in this month.</p>{% endif %}</section>
+  <section class="card"><h2>Monthly income vs expense ({{ year }})</h2><div class="chart-box"><canvas id="bar"></canvas></div></section>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+const colors = ['#2f6fed', '#f08a24', '#2e9e5b', '#d6455d', '#8a5cf6', '#14a3b8', '#c9a227'];
+const pieLabels = {{ pie_labels|tojson }};
+if (pieLabels.length) {
+  new Chart(document.getElementById('pie'), { type: 'pie',
+    data: { labels: pieLabels, datasets: [{ data: {{ pie_values|tojson }}, backgroundColor: colors }] },
+    options: { maintainAspectRatio: false } });
+}
+new Chart(document.getElementById('bar'), { type: 'bar',
+  data: { labels: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+    datasets: [{ label: 'Income', data: {{ income|tojson }}, backgroundColor: '#2f6fed' },
+               { label: 'Expense', data: {{ expense|tojson }}, backgroundColor: '#f08a24' }] },
+  options: { maintainAspectRatio: false, scales: { y: { beginAtZero: true } } } });
+</script>
+{% endblock %}

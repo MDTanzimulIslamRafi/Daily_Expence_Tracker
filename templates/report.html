@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Monthly report{% endblock %}
+{% block content %}
+<div class="head">
+  <h1>Monthly report: {{ month }}</h1>
+  <form method="get" class="inline"><input type="month" name="month" value="{{ month }}" required><button class="btn" type="submit">Show</button></form>
+</div>
+<div class="grid three">
+  <div class="card stat"><span class="label">Income</span><span class="value pos">{{ summary.income|money }}</span></div>
+  <div class="card stat"><span class="label">Expense</span><span class="value neg">{{ summary.expense|money }}</span></div>
+  <div class="card stat"><span class="label">Balance</span><span class="value {{ 'neg' if summary.balance < 0 else 'pos' }}">{{ summary.balance|money }}</span></div>
+</div>
+<div class="grid two">
+  <section class="card">
+    <h2>Expense by category</h2>
+    {% if cats %}<table><thead><tr><th>Category</th><th class="num">Total</th></tr></thead><tbody>
+      {% for c in cats %}<tr><td>{{ c.category }}</td><td class="num">{{ c.total|money }}</td></tr>{% endfor %}</tbody></table>
+    {% else %}<p class="muted">No expense in this month.</p>{% endif %}
+  </section>
+  <section class="card">
+    <h2>Budget status</h2>
+    {% for b in budgets %}
+      {% set left = b.budget - b.spent %}
+      {% set pct = (b.spent / b.budget * 100) if b.budget else 0 %}
+      <div class="budget">
+        <div class="row"><strong>{{ b.category }}</strong>
+          <span class="{{ 'neg' if left < 0 else 'muted' }}">spent {{ b.spent|money }} of {{ b.budget|money }} &middot; {% if left < 0 %}OVER BUDGET by {{ (0 - left)|money }}{% else %}left {{ left|money }}{% endif %}</span></div>
+        <div class="bar"><div class="fill {{ 'over' if left < 0 }}" style="width: {{ '%.0f'|format([pct, 100]|min) }}%"></div></div>
+      </div>
+    {% else %}<p class="muted">No budgets set for this month.</p>{% endfor %}
+  </section>
+</div>
+<section class="card">
+  <h2>Set a budget</h2>
+  <form method="post" action="{{ url_for('set_budget') }}" class="inline-form">
+    <label>Category<select name="category_id" required>{% for c in expense_cats %}<option value="{{ c.category_id }}">{{ c.name }}</option>{% endfor %}</select></label>
+    <label>Month<input type="month" name="month" value="{{ month }}" required></label>
+    <label>Budget amount (Tk)<input name="amount" required inputmode="decimal"></label>
+    <button class="btn" type="submit">Save budget</button>
+  </form>
+  <p class="muted">Setting a budget again for the same category and month replaces the old one.</p>
+</section>
+{% endblock %}

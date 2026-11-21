@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Categories{% endblock %}
+{% block content %}
+<h1>Category management</h1>
+<form method="post" class="card inline-form">
+  <label>Name<input name="name" required maxlength="50"></label>
+  <label>Type<select name="type"><option value="Expense">Expense</option><option value="Income">Income</option></select></label>
+  <button class="btn" type="submit">Add category</button>
+</form>
+<section class="card">
+  <table>
+    <thead><tr><th>Name</th><th>Type</th><th>Rename</th><th></th></tr></thead>
+    <tbody>
+    {% for c in cats %}
+      <tr>
+        <td>{{ c.name }}</td>
+        <td><span class="pill {{ c.type|lower }}">{{ c.type }}</span></td>
+        <td><form method="post" action="{{ url_for('rename_category', cid=c.category_id) }}" class="inline">
+          <input name="name" placeholder="New name" maxlength="50" required><button class="btn small ghost" type="submit">Rename</button></form></td>
+        <td><form method="post" action="{{ url_for('delete_category', cid=c.category_id) }}" onsubmit="return confirm('Delete this category?');">
+          <button class="btn small danger" type="submit">Delete</button></form></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="muted">A category that has records cannot be deleted.</p>
+</section>
+{% endblock %}

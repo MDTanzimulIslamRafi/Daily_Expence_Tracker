@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}AI insights{% endblock %}
+{% block content %}
+<h1>AI insights</h1>
+<form method="post" class="card inline-form">
+  <label>Month<input type="month" name="month" value="{{ month }}" required></label>
+  <label class="grow">Question (optional)<input name="question" maxlength="300" placeholder="e.g. How can I reduce my food cost?"></label>
+  <button class="btn" type="submit">Get insights</button>
+</form>
+{% if not has_key %}<p class="note">No ANTHROPIC_API_KEY is set, so built-in rule based tips are shown. Set the key to get Claude AI advice.</p>{% endif %}
+{% if answer or tips %}
+<section class="card"><h2>Insights for {{ month }} <span class="pill neutral">{{ source }}</span></h2>
+  {% if answer %}<div class="answer">{{ answer }}</div>{% else %}<ul>{% for t in tips %}<li>{{ t }}</li>{% endfor %}</ul>{% endif %}
+</section>
+{% endif %}
+{% endblock %}

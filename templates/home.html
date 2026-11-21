@@ -12,5 +12,29 @@
     <h2>Balance</h2>
     <p class="muted">See your total income, total expense and the balance.</p>
   </a>
+  <a class="card menu-card" href="{{ url_for('categories') }}">
+    <h2>Category management</h2>
+    <p class="muted">Add, rename and delete your categories.</p>
+  </a>
+  <a class="card menu-card" href="{{ url_for('report') }}">
+    <h2>Monthly report and budget</h2>
+    <p class="muted">See a month in detail and set budgets.</p>
+  </a>
+  <a class="card menu-card" href="{{ url_for('charts') }}">
+    <h2>Charts</h2>
+    <p class="muted">Pie and bar charts of your spending.</p>
+  </a>
+  <a class="card menu-card" href="{{ url_for('accounting') }}">
+    <h2>Accounting</h2>
+    <p class="muted">Income statement and cash ledger.</p>
+  </a>
+  <a class="card menu-card" href="{{ url_for('tax') }}">
+    <h2>Tax return estimate</h2>
+    <p class="muted">Estimate yearly income tax (optional).</p>
+  </a>
+  <a class="card menu-card" href="{{ url_for('ai') }}">
+    <h2>AI insights</h2>
+    <p class="muted">Saving tips based on your data.</p>
+  </a>
 </div>
 {% endblock %}

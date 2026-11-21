@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Accounting{% endblock %}
+{% block content %}
+<h1>Accounting</h1>
+<form method="get" class="card inline-form">
+  <label>From<input type="date" name="date_from" value="{{ d1 }}" required></label>
+  <label>To<input type="date" name="date_to" value="{{ d2 }}" required></label>
+  <button class="btn" type="submit">Show</button>
+</form>
+<div class="grid two">
+  <section class="card"><h2>Income statement</h2><p class="muted">{{ d1 }} to {{ d2 }}</p>
+    <table class="statement"><tbody>
+      <tr class="group"><td colspan="2">Income</td></tr>
+      {% for r in statement.income %}<tr><td>{{ r.category }}</td><td class="num">{{ r.total|money }}</td></tr>{% endfor %}
+      <tr class="total"><td>Total income</td><td class="num">{{ statement.total_income|money }}</td></tr>
+      <tr class="group"><td colspan="2">Expenses</td></tr>
+      {% for r in statement.expense %}<tr><td>{{ r.category }}</td><td class="num">{{ r.total|money }}</td></tr>{% endfor %}
+      <tr class="total"><td>Total expense</td><td class="num">{{ statement.total_expense|money }}</td></tr>
+      <tr class="final"><td>{{ 'Net profit' if statement.net_profit >= 0 else 'Net loss' }}</td>
+        <td class="num {{ 'pos' if statement.net_profit >= 0 else 'neg' }}">{{ statement.net_profit|money }}</td></tr>
+    </tbody></table>
+  </section>
+  <section class="card"><h2>Cash ledger</h2><p class="muted">Opening balance: {{ opening|money }}</p>
+    {% if rows %}<div class="scroll"><table>
+      <thead><tr><th>Date</th><th>Category</th><th class="num">Debit (in)</th><th class="num">Credit (out)</th><th class="num">Balance</th></tr></thead><tbody>
+      {% for r in rows %}<tr><td>{{ r.trans_date }}</td><td>{{ r.category }}</td>
+        <td class="num">{{ r.debit|money if r.debit else '' }}</td><td class="num">{{ r.credit|money if r.credit else '' }}</td>
+        <td class="num">{{ r.balance|money }}</td></tr>{% endfor %}</tbody></table></div>
+    {% else %}<p class="muted">No records in this period.</p>{% endif %}
+    <p><strong>Closing balance: {{ closing|money }}</strong></p>
+  </section>
+</div>
+{% endblock %}
