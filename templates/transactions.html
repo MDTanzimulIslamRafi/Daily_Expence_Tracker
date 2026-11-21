@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Records{% endblock %}
+{% block content %}
+<div class="head">
+  <h1>Income / Expense records</h1>
+  <div class="actions">
+    <a class="btn" href="{{ url_for('add_transaction', kind='Income') }}">+ Add income</a>
+    <a class="btn danger" href="{{ url_for('add_transaction', kind='Expense') }}">+ Add expense</a>
+  </div>
+</div>
+<form method="get" class="card filters">
+  <label>Keyword<input name="keyword" value="{{ f.keyword }}" placeholder="e.g. food"></label>
+  <label>Type
+    <select name="type">
+      <option value="">All</option>
+      <option value="Income" {{ 'selected' if f.type == 'Income' }}>Income</option>
+      <option value="Expense" {{ 'selected' if f.type == 'Expense' }}>Expense</option>
+    </select>
+  </label>
+  <label>From<input type="date" name="date_from" value="{{ f.date_from }}"></label>
+  <label>To<input type="date" name="date_to" value="{{ f.date_to }}"></label>
+  <label>Min amount<input name="min_amount" value="{{ f.min_amount }}" inputmode="decimal"></label>
+  <label>Max amount<input name="max_amount" value="{{ f.max_amount }}" inputmode="decimal"></label>
+  <div class="filter-actions">
+    <button class="btn" type="submit">Search</button>
+    <a class="btn ghost" href="{{ url_for('transactions') }}">Clear</a>
+  </div>
+</form>
+<section class="card">
+  {% if rows %}
+  <div class="scroll">
+  <table>
+    <thead><tr><th>ID</th><th>Date</th><th>Type</th><th>Category</th><th class="num">Amount</th><th>Description</th><th></th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td>{{ r.transaction_id }}</td>
+        <td>{{ r.trans_date }}</td>
+        <td><span class="pill {{ r.type|lower }}">{{ r.type }}</span></td>
+        <td>{{ r.category }}</td>
+        <td class="num">{{ r.amount|money }}</td>
+        <td>{{ r.description or '' }}</td>
+        <td class="row-actions">
+          <a class="btn small ghost" href="{{ url_for('edit_transaction', tid=r.transaction_id) }}">Edit</a>
+          <form method="post" action="{{ url_for('delete_transaction', tid=r.transaction_id) }}" onsubmit="return confirm('Delete this record?');">
+            <button class="btn small danger" type="submit">Delete</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="muted">{{ rows|length }} record(s){% if not filtered %} (latest 20){% endif %}</p>
+  {% else %}
+  <p class="muted">{% if filtered %}No record matches these filters.{% else %}No records yet.{% endif %}</p>
+  {% endif %}
+</section>
+{% endblock %}

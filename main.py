@@ -8,6 +8,7 @@ def ask_text(prompt, allow_blank=False):
     while True:
         v = input(prompt).strip()
         if v or allow_blank:
+            
             return v
         print("  ! This cannot be empty.")
 

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if tx else 'Add' }} {{ kind }}{% endblock %}
+{% block content %}
+<div class="narrow">
+  <h1>{{ 'Edit' if tx else 'Add' }} {{ kind|lower }}</h1>
+  <form method="post" class="card form">
+    <label>Category
+      <select name="category_id" required>
+        {% for c in cats %}
+        <option value="{{ c.category_id }}" {{ 'selected' if tx and tx.category_id == c.category_id }}>{{ c.name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Amount (Tk)<input name="amount" required inputmode="decimal" value="{{ tx.amount if tx else '' }}"></label>
+    <label>Date<input type="date" name="date" required value="{{ tx.trans_date if tx else today }}"></label>
+    <label>Description (optional)<input name="description" maxlength="200" value="{{ tx.description or '' if tx else '' }}"></label>
+    <div class="actions">
+      <button class="btn" type="submit">{{ 'Update' if tx else 'Save' }}</button>
+      <a class="btn ghost" href="{{ url_for('transactions') }}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

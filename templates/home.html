@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Main menu{% endblock %}
+{% block content %}
+<h1>Main menu</h1>
+<p class="muted">Welcome, {{ session.username }}. Choose what you want to do.</p>
+<div class="grid two">
+  <a class="card menu-card" href="{{ url_for('transactions') }}">
+    <h2>Income / Expense records</h2>
+    <p class="muted">Add, view, edit and delete records, and search them with filters.</p>
+  </a>
+  <a class="card menu-card" href="{{ url_for('balance') }}">
+    <h2>Balance</h2>
+    <p class="muted">See your total income, total expense and the balance.</p>
+  </a>
+</div>
+{% endblock %}

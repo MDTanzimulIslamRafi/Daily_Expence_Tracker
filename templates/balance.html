@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Balance{% endblock %}
+{% block content %}
+<h1>Balance</h1>
+<div class="grid three">
+  <div class="card stat"><span class="label">Total income</span><span class="value pos">{{ b.income|money }}</span></div>
+  <div class="card stat"><span class="label">Total expense</span><span class="value neg">{{ b.expense|money }}</span></div>
+  <div class="card stat"><span class="label">Balance</span><span class="value {{ 'neg' if b.balance < 0 else 'pos' }}">{{ b.balance|money }}</span></div>
+</div>
+<p class="muted">Balance = total income minus total expense.</p>
+{% endblock %}
