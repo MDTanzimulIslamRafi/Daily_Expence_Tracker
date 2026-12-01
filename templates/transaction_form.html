@@ -12,7 +12,7 @@
       </select>
     </label>
     <label>Amount (Tk)<input name="amount" required inputmode="decimal" value="{{ tx.amount if tx else '' }}"></label>
-    <label>Date<input type="date" name="date" required value="{{ tx.trans_date if tx else today }}"></label>
+    <label>Date<input type="date" name="date" max="{{ max_date }}" required value="{{ tx.trans_date if tx else today }}"></label>
     <label>Description (optional)<input name="description" maxlength="200" value="{{ tx.description or '' if tx else '' }}"></label>
     <div class="actions">
       <button class="btn" type="submit">{{ 'Update' if tx else 'Save' }}</button>

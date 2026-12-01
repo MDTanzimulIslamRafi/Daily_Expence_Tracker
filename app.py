@@ -44,6 +44,16 @@ def parse_date(text, default=None):
         return default
 
 
+def clamp_date(text, default=None):
+    d = parse_date(text, default)
+    return min(d, date.today().strftime("%Y-%m-%d")) if d else d
+
+
+@app.context_processor
+def inject_max_date():
+    return {"max_date": date.today().strftime("%Y-%m-%d")}
+
+
 def parse_month(text):
     try:
         return datetime.strptime(text.strip(), "%Y-%m").strftime("%Y-%m")
@@ -119,8 +129,8 @@ def transactions():
         uid,
         keyword=f["keyword"] or None,
         cat_type=f["type"] if f["type"] in ("Income", "Expense") else None,
-        date_from=parse_date(f["date_from"]),
-        date_to=parse_date(f["date_to"]),
+        date_from=clamp_date(f["date_from"]),
+        date_to=clamp_date(f["date_to"]),
         min_amount=parse_amount(f["min_amount"]),
         max_amount=parse_amount(f["max_amount"]),
         limit=None if filtered else 20,
@@ -143,6 +153,8 @@ def add_transaction(kind):
         desc = request.form.get("description", "").strip()[:200]
         if not cat or cat["type"] != kind:
             flash("Choose a valid category.", "error")
+        elif d > today:
+            flash("Date cannot be in the future.", "error")
         elif amount is None:
             flash("Enter a valid positive amount.", "error")
         else:
@@ -156,6 +168,7 @@ def add_transaction(kind):
 @login_required
 def edit_transaction(tid):
     uid = session["uid"]
+    today = date.today().strftime("%Y-%m-%d")
     tx = db.get_transaction(uid, tid)
     if not tx:
         flash("Record not found.", "error")
@@ -168,6 +181,8 @@ def edit_transaction(tid):
         desc = request.form.get("description", "").strip()[:200]
         if not cat or cat["type"] != tx["type"]:
             flash("Choose a valid category.", "error")
+        elif d > today:
+            flash("Date cannot be in the future.", "error")
         elif amount is None:
             flash("Enter a valid positive amount.", "error")
         else:
@@ -270,8 +285,8 @@ def charts():
 def accounting():
     uid = session["uid"]
     today = date.today()
-    d1 = parse_date(request.args.get("date_from", ""), today.replace(day=1).strftime("%Y-%m-%d"))
-    d2 = parse_date(request.args.get("date_to", ""), today.strftime("%Y-%m-%d"))
+    d1 = clamp_date(request.args.get("date_from", ""), today.replace(day=1).strftime("%Y-%m-%d"))
+    d2 = clamp_date(request.args.get("date_to", ""), today.strftime("%Y-%m-%d"))
     opening, rows = db.ledger(uid, d1, d2)
     return render_template("accounting.html", d1=d1, d2=d2, statement=db.income_statement(uid, d1, d2),
                            opening=opening, rows=rows, closing=rows[-1]["balance"] if rows else opening)

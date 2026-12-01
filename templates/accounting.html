@@ -3,8 +3,8 @@
 {% block content %}
 <h1>Accounting</h1>
 <form method="get" class="card inline-form">
-  <label>From<input type="date" name="date_from" value="{{ d1 }}" required></label>
-  <label>To<input type="date" name="date_to" value="{{ d2 }}" required></label>
+  <label>From<input type="date" max="{{ max_date }}" name="date_from" value="{{ d1 }}" required></label>
+  <label>To<input type="date" max="{{ max_date }}" name="date_to" value="{{ d2 }}" required></label>
   <button class="btn" type="submit">Show</button>
 </form>
 <div class="grid two">
